@@ -22,6 +22,7 @@ function OrderTable({ orders = [] }) {
               <th>Cliente</th>
               <th>Direccion</th>
               <th>Artículos</th>
+              <th>Total</th>
               <th>Estado</th>
               <th>Entrega</th>
             </tr>
@@ -43,6 +44,7 @@ function OrderTable({ orders = [] }) {
                   </td>
 
                   <td>{order.items?.length ? `${order.items.length} artículo(s)` : "Sin detalle"}</td>
+                  <td>{order.amount_to_collect != null ? Number(order.amount_to_collect).toLocaleString("es-MX", { style: "currency", currency: "MXN" }) : "—"}</td>
 
                   <td>
                     <span className={`status-badge ${order.status}`}>
@@ -55,7 +57,7 @@ function OrderTable({ orders = [] }) {
               ))
             ) : (
               <tr>
-                <td colSpan="6" className="empty-table">
+                <td colSpan="7" className="empty-table">
                   No hay pedidos registrados.
                 </td>
               </tr>
