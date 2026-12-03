@@ -31,6 +31,14 @@ function Orders() {
   const [productos, setProductos] = useState([]);
   const [items, setItems] = useState([]);
   const [cargandoProductos, setCargandoProductos] = useState(false);
+  const comisionRate = 0.10;
+  const subtotalPreview = items.reduce((total, item) => {
+    const product = productos.find((p) => p.id === item.product_id);
+    const quantity = Number(item.quantity);
+    return total + (product && Number.isInteger(quantity) && quantity > 0
+      ? Number(product.unit_price || 0) * quantity : 0);
+  }, 0);
+  const commissionPreview = Math.round((subtotalPreview * comisionRate + Number.EPSILON) * 100) / 100;
 
   const [formulario, setFormulario] = useState({
     client_name: "",
@@ -410,6 +418,8 @@ function Orders() {
                           <th>Cliente</th>
                           <th>Dirección</th>
                           <th>Productos</th>
+                          <th>Total</th>
+                          <th>Comisión</th>
                           <th>Prioridad</th>
                           <th>Estado</th>
                           <th>Entrega estimada</th>
@@ -424,6 +434,8 @@ function Orders() {
                             <td className="order-items-summary" title={(order.items || []).map((item) => `${item.product_name} × ${item.quantity}`).join(", ")}>
                               {order.items?.length ? `${order.items.length} artículo(s)` : "Sin detalle"}
                             </td>
+                            <td>{order.subtotal_amount != null ? Number(order.subtotal_amount).toLocaleString("es-MX", { style: "currency", currency: "MXN" }) : "Histórico"}</td>
+                            <td>{order.commission_amount != null ? Number(order.commission_amount).toLocaleString("es-MX", { style: "currency", currency: "MXN" }) : "—"}</td>
                             <td>
                               <button
                                 type="button"
@@ -619,6 +631,7 @@ function Orders() {
                         </div>
                         <div className="form-group">
                           <label>Cantidad {producto ? `(máx. ${producto.stock_quantity})` : ""}</label>
+                          {producto && <p className="form-help">${Number(producto.unit_price || 0).toFixed(2)} × unidad · ${(Number(producto.unit_price || 0) * Math.max(0, Number(item.quantity) || 0)).toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</p>}
                           <input
                             type="number"
                             min="1"
@@ -641,6 +654,12 @@ function Orders() {
                     );
                   })
                 )}
+                <div className="order-financial-summary">
+                  <div><span>Subtotal del pedido</span><strong>{subtotalPreview.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</strong></div>
+                  <div><span>Comisión Lulistrack (10%)</span><strong>{commissionPreview.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</strong></div>
+                  <div><span>Total a cobrar al cliente</span><strong>{subtotalPreview.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</strong></div>
+                  <p>La comisión se descuenta al comercio; no se suma al cobro del repartidor.</p>
+                </div>
               </div>
 
               <div className="modal-actions">
