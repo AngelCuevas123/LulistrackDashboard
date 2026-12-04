@@ -193,6 +193,25 @@ function Finance() {
         </article>
       </div>
 
+      <article className="finance-panel finance-payment-panel">
+        <div className="finance-panel-heading">
+          <div>
+            <h2>Cobros por método de pago</h2>
+            <p>Pedidos entregados durante el periodo seleccionado</p>
+          </div>
+        </div>
+        <div className="finance-payment-row">
+          <span><i className="finance-dot merchant" />Efectivo al recibir</span>
+          <strong>{loading ? "—" : currency.format(current?.payment_methods?.cash?.sales || 0)}</strong>
+          <small>{current?.payment_methods?.cash?.orders || 0} pedidos</small>
+        </div>
+        <div className="finance-payment-row">
+          <span><i className="finance-dot commission" />Mercado Pago</span>
+          <strong>{loading ? "—" : currency.format(current?.payment_methods?.digital?.sales || 0)}</strong>
+          <small>{current?.payment_methods?.digital?.orders || 0} pedidos</small>
+        </div>
+      </article>
+
       <article className="finance-panel finance-products-panel">
         <div className="finance-panel-heading">
           <div>
