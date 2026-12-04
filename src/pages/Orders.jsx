@@ -14,7 +14,7 @@ import {
   Flag
 } from "lucide-react";
 
-import { obtenerPedidos, crearPedido, obtenerProductos, actualizarPrioridad } from "../services/api";
+import { obtenerPedidos, crearPedido, obtenerProductos, actualizarPrioridad, crearCheckoutPedido } from "../services/api";
 import LocationPicker from "../components/LocationPicker";
 import AddressAutocomplete from "../components/AddressAutocomplete";
 
@@ -28,6 +28,7 @@ function Orders() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState("");
+  const [paymentLink, setPaymentLink] = useState("");
   const [productos, setProductos] = useState([]);
   const [items, setItems] = useState([]);
   const [cargandoProductos, setCargandoProductos] = useState(false);
@@ -56,7 +57,8 @@ function Orders() {
     latitude: "",
     longitude: "",
     location_confirmed: false,
-    is_priority: false
+    is_priority: false,
+    payment_method: "cash"
   });
 
   // Consultar pedidos del backend
@@ -191,8 +193,20 @@ function Orders() {
       };
 
       const pedidoCreado = await crearPedido(datos);
+      setPaymentLink("");
 
-      setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado correctamente.`);
+      if (formulario.payment_method === "digital") {
+        try {
+          const checkout = await crearCheckoutPedido(pedidoCreado.id);
+          setPaymentLink(checkout.checkout_url);
+          setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado. Comparte el enlace para que el cliente pague.`);
+        } catch (paymentError) {
+          setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado, pero no se pudo generar el enlace de pago.`);
+          setError(paymentError.message || "Revisa la configuración de Mercado Pago en el backend.");
+        }
+      } else {
+        setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado correctamente.`);
+      }
 
       setFormulario({
         client_name: "",
@@ -210,7 +224,8 @@ function Orders() {
         latitude: "",
         longitude: "",
         location_confirmed: false,
-        is_priority: false
+        is_priority: false,
+        payment_method: "cash"
       });
 
       setMostrarFormulario(false);
@@ -388,6 +403,16 @@ function Orders() {
           </select>
         </div>
 
+        {paymentLink && (
+          <div className="order-payment-link">
+            <div>
+              <strong>Enlace de pago generado</strong>
+              <p>Compártelo con el cliente. La asignación se habilitará al confirmarse el pago.</p>
+            </div>
+            <a href={paymentLink} target="_blank" rel="noreferrer">Abrir Checkout de Mercado Pago</a>
+          </div>
+        )}
+
         <div className="orders-day-groups">
           {cargando ? (
             <div className="empty-table">Cargando pedidos...</div>
@@ -563,6 +588,25 @@ function Orders() {
                   <span>Latitud: <strong>{formulario.latitude || "Pendiente"}</strong></span>
                   <span>Longitud: <strong>{formulario.longitude || "Pendiente"}</strong></span>
                 </div>
+              </div>
+
+              <div className="form-group">
+                <label>Método de pago</label>
+                <select
+                  value={formulario.payment_method}
+                  onChange={(e) => setFormulario((actual) => ({
+                    ...actual,
+                    payment_method: e.target.value
+                  }))}
+                >
+                  <option value="cash">Efectivo al recibir</option>
+                  <option value="digital">Pago digital con Mercado Pago</option>
+                </select>
+                <p className="form-help">
+                  {formulario.payment_method === "digital"
+                    ? "Se generará un enlace de pago. El pedido no podrá asignarse hasta que Mercado Pago confirme el cobro."
+                    : "El repartidor cobrará el importe al entregar el pedido."}
+                </p>
               </div>
 
               <div className="form-group priority-form-group">
