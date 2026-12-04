@@ -87,6 +87,16 @@ export async function obtenerResumenFinanciero(periodo = "month") {
   return solicitar(`/finance/summary?${params.toString()}`);
 }
 
+// Cobros digitales con Mercado Pago (la confirmación real llega por webhook).
+export async function crearCheckoutPedido(orderId) {
+  return solicitar(`/payments/orders/${encodeURIComponent(orderId)}/checkout`, {
+    method: "POST"
+  });
+}
+export async function obtenerEstadoPago(orderId) {
+  return solicitar(`/payments/orders/${encodeURIComponent(orderId)}`);
+}
+
 // Seguimiento publico
 export async function consultarSeguimientoPublico(numeroGuia) {
   let respuesta;
