@@ -86,6 +86,7 @@ function Orders() {
   async function abrirFormulario() {
     setError("");
     setMensaje("");
+    setPaymentLink("");
     setMostrarFormulario(true);
     setItems([]);
     setCargandoProductos(true);
