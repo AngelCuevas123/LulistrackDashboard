@@ -17,6 +17,7 @@ import {
 import { obtenerPedidos, crearPedido, obtenerProductos, actualizarPrioridad, crearCheckoutPedido } from "../services/api";
 import LocationPicker from "../components/LocationPicker";
 import AddressAutocomplete from "../components/AddressAutocomplete";
+import "./OrdersPayment.css";
 
 function Orders() {
   const [orders, setOrders] = useState([]);
