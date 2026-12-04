@@ -18,6 +18,7 @@ import { obtenerPedidos, crearPedido, obtenerProductos, actualizarPrioridad, cre
 import LocationPicker from "../components/LocationPicker";
 import AddressAutocomplete from "../components/AddressAutocomplete";
 import "./OrdersPayment.css";
+import "./PaymentStatus.css";
 
 function Orders() {
   const [orders, setOrders] = useState([]);
