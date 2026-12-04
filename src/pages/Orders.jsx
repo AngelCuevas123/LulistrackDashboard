@@ -181,6 +181,7 @@ function Orders() {
         address_references: formulario.address_references || null,
         estimated_time: formulario.estimated_time,
         is_priority: formulario.is_priority,
+        payment_method: formulario.payment_method,
         latitude: formulario.latitude === ""
           ? null
           : Number(formulario.latitude),
@@ -446,6 +447,7 @@ function Orders() {
                           <th>Productos</th>
                           <th>Total</th>
                           <th>Comisión</th>
+                          <th>Pago</th>
                           <th>Prioridad</th>
                           <th>Estado</th>
                           <th>Entrega estimada</th>
@@ -462,6 +464,13 @@ function Orders() {
                             </td>
                             <td>{order.subtotal_amount != null ? Number(order.subtotal_amount).toLocaleString("es-MX", { style: "currency", currency: "MXN" }) : "Histórico"}</td>
                             <td>{order.commission_amount != null ? Number(order.commission_amount).toLocaleString("es-MX", { style: "currency", currency: "MXN" }) : "—"}</td>
+                            <td>
+                              <span className={`payment-status ${order.payment_status || "cash_on_delivery"}`}>
+                                {order.payment_method === "digital"
+                                  ? (order.payment_status === "approved" ? "Digital · Pagado" : `Digital · ${order.payment_status || "Pendiente"}`)
+                                  : "Efectivo"}
+                              </span>
+                            </td>
                             <td>
                               <button
                                 type="button"
