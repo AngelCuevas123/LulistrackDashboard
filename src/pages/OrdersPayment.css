@@ -1,0 +1,29 @@
+ .order-payment-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(33, 58, 129, .18);
+  border-radius: 14px;
+  background: rgba(183, 231, 252, .22);
+}
+.order-payment-link strong { color: #213A81; }
+.order-payment-link p { margin: 5px 0 0; color: #64748b; font-size: 13px; }
+.order-payment-link a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #213A81;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .order-payment-link { align-items: flex-start; flex-direction: column; }
+  .order-payment-link a { width: 100%; }
+}
