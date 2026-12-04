@@ -197,6 +197,7 @@ function Orders() {
 
       const pedidoCreado = await crearPedido(datos);
       setPaymentLink("");
+      let paymentErrorMessage = "";
 
       if (formulario.payment_method === "digital") {
         try {
@@ -205,7 +206,7 @@ function Orders() {
           setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado. Comparte el enlace para que el cliente pague.`);
         } catch (paymentError) {
           setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado, pero no se pudo generar el enlace de pago.`);
-          setError(paymentError.message || "Revisa la configuración de Mercado Pago en el backend.");
+          paymentErrorMessage = paymentError.message || "Revisa la configuración de Mercado Pago en el backend.";
         }
       } else {
         setMensaje(`Pedido ${pedidoCreado.tracking_number} registrado correctamente.`);
@@ -235,6 +236,7 @@ function Orders() {
       setItems([]);
 
       await cargarPedidos();
+      if (paymentErrorMessage) setError(paymentErrorMessage);
 
     } catch (err) {
       setError(err.message);
@@ -256,6 +258,18 @@ function Orders() {
       (filtroPrioridad === "prioritarios" ? Boolean(order.is_priority) : !order.is_priority);
     return coincideTexto && coincideEstado && coincidePrioridad;
   });
+
+  async function generarLinkPago(order) {
+    try {
+      setError("");
+      const checkout = await crearCheckoutPedido(order.id);
+      setPaymentLink(checkout.checkout_url);
+      setMensaje(`Enlace de pago listo para el pedido ${order.tracking_number}.`);
+      await cargarPedidos();
+    } catch (err) {
+      setError(err.message || "No se pudo generar el enlace de pago.");
+    }
+  }
 
   async function cambiarPrioridad(order) {
     try {
@@ -471,6 +485,11 @@ function Orders() {
                                   ? (order.payment_status === "approved" ? "Digital · Pagado" : `Digital · ${order.payment_status || "Pendiente"}`)
                                   : "Efectivo"}
                               </span>
+                              {order.payment_method === "digital" && order.payment_status !== "approved" && (
+                                order.payment_checkout_url
+                                  ? <a className="payment-open-link" href={order.payment_checkout_url} target="_blank" rel="noreferrer">Abrir pago</a>
+                                  : <button type="button" className="payment-generate-button" onClick={() => generarLinkPago(order)}>Generar enlace</button>
+                              )}
                             </td>
                             <td>
                               <button
